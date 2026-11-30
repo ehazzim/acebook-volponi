@@ -23,7 +23,7 @@ the application works.
 
 ### Card wall
 
-REPLACE THIS TEXT WITH A LINK TO YOUR CARD WALL
+[Team Volponi Trello board](https://trello.com/b/1DHdVdbF/cloud-week-3-steven-elsa-halil)
 
 ### Quickstart
 
