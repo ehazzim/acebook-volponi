@@ -16,7 +16,8 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x, 22.x]
+        node-version: ["26.x"]
+        mongodb-version: ["8.0"]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
@@ -26,12 +27,30 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
+        cache-dependency-path: |
+          frontend/package-lock.json
+          api/package-lock.json
+
     - name: Start MongoDB
       uses: supercharge/mongodb-github-action@1.12.1
       with:
         mongodb-version: ${{ matrix.mongodb-version }}
         mongodb-replica-set: test-rs
         mongodb-port: 27017
-    - run: npm ci
-    - run: npm run build --if-present
-    - run: npm test
+
+    - name: install, build and test API
+      working-directory: api
+      env:
+        MONGODB_URL: "mongodb://0.0.0.0/acebook_test"
+        JWT_SECRET: "test_secret"
+      run: |
+        npm ci
+        npm run build --if-present
+        npm test
+
+    - name: Install, build, and test Frontend
+      working-directory: frontend
+      run: |
+        npm ci
+        npm run build --if-present
+        npm test
