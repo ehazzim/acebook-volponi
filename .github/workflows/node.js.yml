@@ -54,3 +54,35 @@ jobs:
         npm ci
         npm run build --if-present
         npm test
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: build # Change 'test' to match your existing CI job's ID
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-2
+
+      - name: Package and push revision to S3
+        run: |
+          aws deploy push \
+            --application-name acebook-volponi \
+            --s3-location s3://volponi-bucket/acebook-${{ github.sha }}.zip \
+            --ignore-hidden-files
+
+      - name: Trigger CodeDeploy deployment
+        run: |
+          aws deploy create-deployment \
+            --application-name acebook-volponi \
+            --deployment-group-name volponi-code-deploy \
+            --deployment-config-name CodeDeployDefault.OneAtATime \
+            --s3-location bucket=volponi-bucket,bundleType=zip,key=acebook-${{ github.sha }}.zip
