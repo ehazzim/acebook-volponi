@@ -14,14 +14,9 @@ dnf install -y mongodb-org
 fi
 systemctl enable --now mongod
 
-NODE_MAJOR=26
-if ! node -v 2>/dev/null | grep -q “^v${NODE_MAJOR}“; then
-ARCH=$(uname -m)
-[ “$ARCH” = “x86_64" ] && ARCH=x64
-[ “$ARCH” = “aarch64" ] && ARCH=arm64
-BASE=https://nodejs.org/dist/latest-v${NODE_MAJOR}.x
-FILE=$(curl -fsSL $BASE/SHASUMS256.txt | grep -o “node-v[0-9.]*-linux-${ARCH}.tar.xz” | head -1)
-curl -fsSL $BASE/$FILE | tar -xJ -C /usr/local --strip-components=1
+if ! node -v 2>/dev/null | grep -q “^v26”; then
+curl -fsSL https://rpm.nodesource.com/setup_26.x | bash -
+dnf install -y nodejs
 fi
 
 npm install -g pm2 serve
