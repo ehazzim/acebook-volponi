@@ -1,29 +1,22 @@
 #!/bin/bash
 set -e
+APP_DIR=/var/www/acebook
+CONFIG_DIR=/etc/acebook
 
-APP_DIR=“/var/www/acebook”
-WEB_ROOT=“/usr/share/nginx/html”
-
-echo “Installing API dependencies...”
-cd “$APP_DIR/api”
-npm ci --omit=dev
-
-echo “Building frontend...”
-cd “$APP_DIR/frontend”
-npm ci
-npm run build
-
-rm -rf “${WEB_ROOT:?}“/*
-if [ -d “$APP_DIR/frontend/dist” ]; then
-cp -r “$APP_DIR/frontend/dist/“* “$WEB_ROOT/”
-elif [ -d “$APP_DIR/frontend/build” ]; then
-cp -r “$APP_DIR/frontend/build/“* “$WEB_ROOT/”
+mkdir -p $CONFIG_DIR
+if [ ! -f $CONFIG_DIR/api.env ]; then
+cat > $CONFIG_DIR/api.env <<ENV
+MONGODB_URL=“mongodb://127.0.0.1:27017/acebook”
+NODE_ENV=“production”
+JWT_SECRET=“$(openssl rand -hex 32)”
+ENV
+chmod 600 $CONFIG_DIR/api.env
 fi
-# Link persistent production environment variables so OVERWRITE doesn’t wipe them
-if [ -f /etc/acebook/.env ]; then
-ln -sf /etc/acebook/.env “$APP_DIR/api/.env”
-fi
+cp $CONFIG_DIR/api.env $APP_DIR/api/.env
 
-chown -R ec2-user:ec2-user “$APP_DIR”
+TOKEN=$(curl -s -X PUT “http://169.254.169.254/latest/api/token” -H “X-aws-ec2-metadata-token-ttl-seconds: 60”)
+PUBLIC_IP=$(curl -s -H “X-aws-ec2-metadata-token: $TOKEN” http://169.254.169.254/latest/meta-data/public-ipv4)
+echo “VITE_BACKEND_URL=\“http://${PUBLIC_IP}:3000\“” > $APP_DIR/frontend/.env
 
-echo “AfterInstall tasks complete.”
+cd $APP_DIR/api && npm ci
+cd $APP_DIR/frontend && npm ci && npm run build
