@@ -14,7 +14,7 @@ dnf install -y mongodb-org
 fi
 systemctl enable --now mongod
 
-if ! node -v 2>/dev/null | grep -q “^v26”; then
+if ! node -v 2>/dev/null | grep -q "^v26"; then
 curl -fsSL https://rpm.nodesource.com/setup_26.x | bash -
 dnf install -y nodejs
 fi
