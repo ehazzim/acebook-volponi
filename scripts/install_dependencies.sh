@@ -2,7 +2,7 @@
 set -e
 
 if ! command -v mongod >/dev/null 2>&1; then
-cat > /etc/yum.repos.d/mongodb-org-8.0.repo <<‘REPO’
+cat > /etc/yum.repos.d/mongodb-org-8.0.repo <<'REPO'
 [mongodb-org-8.0]
 name=MongoDB Repository
 baseurl=https://repo.mongodb.org/yum/amazon/2023/mongodb-org/8.0/$basearch/
