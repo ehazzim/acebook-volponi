@@ -75,7 +75,7 @@ jobs:
       - name: Package and push revision to S3
         run: |
           aws deploy push \
-            --application-name acebook-volponi \
+            --application-name volponi-app-codedeploy \
             --s3-location s3://volponi-bucket/acebook-${{ github.sha }}.zip \
             --ignore-hidden-files
 
